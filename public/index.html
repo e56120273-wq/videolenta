@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ВидеоЛента</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ЭКРАН 1: ВВОД ИМЕНИ И ПОЧТЫ -->
+    <div id="auth-screen" class="screen">
+        <div class="card">
+            <h2>ВидеоЛента</h2>
+            <p class="subtitle">Напишите своё имя и почту для входа</p>
+            <input type="text" id="reg-name" placeholder="Напишите своё имя">
+            <input type="email" id="reg-email" placeholder="Напишите свою почту">
+            <button onclick="sendCode()" class="btn-black">Далее</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: 4 КВАДРАТИКА ДЛЯ КОДА -->
+    <div id="code-screen" class="screen hidden">
+        <div class="card">
+            <h2>Проверка почты</h2>
+            <p class="subtitle">Мы отправили 4-значный код на вашу почту</p>
+            <div class="code-boxes">
+                <input type="text" maxlength="1" class="code-input">
+                <input type="text" maxlength="1" class="code-input">
+                <input type="text" maxlength="1" class="code-input">
+                <input type="text" maxlength="1" class="code-input">
+            </div>
+            <p id="code-error" class="error"></p>
+            <button onclick="verifyCode()" class="btn-black">Войти в ВидеоЛенту</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: ГЛАВНЫЙ САЙТ -->
+    <div id="main-screen" class="hidden">
+        <header>
+            <h1 onclick="showHome()" class="logo">▶ ВидеоЛента</h1>
+            <div class="header-right">
+                <button onclick="openUploadModal()" class="btn-black">Загрузить видео</button>
+                <img id="my-header-avatar" onclick="openChannel(currentUser.id)" class="avatar-small" title="Мой профиль" src="">
+            </div>
+        </header>
+
+        <!-- Лента видео -->
+        <main id="video-feed" class="grid"></main>
+
+        <!-- Просмотр одного видео -->
+        <div id="watch-view" class="hidden">
+            <button onclick="showHome()" class="btn-gray">← Назад в ВидеоЛенту</button>
+            <video id="player" controls width="100%"></video>
+            <h2 id="watch-title"></h2>
+            <div class="video-controls">
+                <div class="author-info" onclick="openChannel(currentVideoAuthorId)">
+                    <img id="watch-author-avatar" class="avatar-small" src="">
+                    <span id="watch-author-name"></span>
+                </div>
+                <button id="sub-btn" onclick="handleSubscribeClick()" class="btn-gray">Подписаться</button>
+                <div class="reactions">
+                    <button id="like-btn" onclick="react('like')">👍 <span id="like-count">0</span></button>
+                    <button id="dislike-btn" onclick="react('dislike')">👎 <span id="dislike-count">0</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Страница канала / Настройки -->
+        <div id="channel-view" class="hidden">
+            <button onclick="showHome()" class="btn-gray">← На главную</button>
+            <div class="channel-header">
+                <img id="channel-avatar" class="avatar-large" src="">
+                <h2 id="channel-name"></h2>
+                <div id="owner-settings" class="owner-btns hidden">
+                    <label class="btn-black">
+                        Поставить иконку
+                        <input type="file" accept="image/*" hidden onchange="uploadAvatar(this)">
+                    </label>
+                    <button onclick="deleteAccount()" class="btn-red">УДАЛИТЬ АККАУНТ</button>
+                </div>
+            </div>
+            <h3>Все видео канала:</h3>
+            <div id="channel-videos" class="grid"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ЗАГРУЗКА ВИДЕО -->
+    <div id="upload-modal" class="modal hidden">
+        <div class="card">
+            <h3>Загрузить видео</h3>
+            <input type="text" id="video-title" placeholder="Название видео">
+            <input type="file" id="video-file" accept="video/*">
+            <button onclick="uploadVideo()" class="btn-black">Опубликовать</button>
+            <button onclick="closeUploadModal()" class="btn-gray">Отмена</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ ОТПИСКИ -->
+    <div id="unsub-modal" class="modal hidden">
+        <div class="card">
+            <p id="unsub-text" style="font-weight:bold; font-size:16px;"></p>
+            <div class="modal-btns">
+                <button onclick="confirmUnsubscribe()" class="btn-red">Да</button>
+                <button onclick="closeUnsubModal()" class="btn-green">Нет</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
