@@ -1,5 +1,4 @@
 const express = require('express');
-const nodemailer = require('nodemailer');
 const multer = require('multer');
 const cors = require('cors');
 const path = require('path');
@@ -21,15 +20,6 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// Почта (впишите свою почту и пароль приложения Gmail)
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: 'ВАША_ПОЧТА@gmail.com',
-        pass: 'ВАШ_ПАРОЛЬ_ПРИЛОЖЕНИЯ'
-    }
-});
-
 const DB_FILE = 'database.json';
 let db = { users: [], videos: [], subscriptions: {} };
 
@@ -43,26 +33,15 @@ function saveDB() {
 
 let verificationCodes = {};
 
-app.post('/api/send-code', async (req, res) => {
-    const { name, email } = req.body;
+// 1. Генерация 4-значного кода без Google-почты
+app.post('/api/send-code', (req, res) => {
+    const { email } = req.body;
     const code = Math.floor(1000 + Math.random() * 9000).toString();
     verificationCodes[email] = code;
-    console.log(`[ВидеоЛента] Код для ${email}: ${code}`);
-
-    try {
-        await transporter.sendMail({
-            from: '"ВидеоЛента" <ВАША_ПОЧТА@gmail.com>',
-            to: email,
-            subject: 'ВидеоЛента — код подтверждения',
-            text: `Привет, ${name}! Твой код для входа в ВидеоЛенту: ${code}`
-        });
-        res.json({ success: true });
-    } catch (error) {
-        console.error('Ошибка почты:', error);
-        res.status(500).json({ success: false, message: 'Ошибка отправки письма' });
-    }
+    res.json({ success: true, code });
 });
 
+// 2. Проверка кода и вход
 app.post('/api/verify-code', (req, res) => {
     const { name, email, code } = req.body;
     if (verificationCodes[email] && verificationCodes[email] === code) {
@@ -84,10 +63,12 @@ app.post('/api/verify-code', (req, res) => {
     }
 });
 
+// 3. Получить все данные
 app.get('/api/data', (req, res) => {
     res.json(db);
 });
 
+// 4. Загрузить видео
 app.post('/api/upload-video', upload.single('videoFile'), (req, res) => {
     const { title, authorId } = req.body;
     if (!req.file) return res.status(400).json({ success: false });
@@ -105,6 +86,7 @@ app.post('/api/upload-video', upload.single('videoFile'), (req, res) => {
     res.json({ success: true, video: newVideo });
 });
 
+// 5. Лайк / Дизлайк
 app.post('/api/react', (req, res) => {
     const { videoId, userId, type } = req.body;
     const video = db.videos.find(v => v.id === videoId);
@@ -129,6 +111,7 @@ app.post('/api/react', (req, res) => {
     res.json({ success: true, video });
 });
 
+// 6. Подписка / Отписка
 app.post('/api/subscribe', (req, res) => {
     const { userId, channelId } = req.body;
     if (!db.subscriptions[userId]) db.subscriptions[userId] = [];
@@ -142,6 +125,7 @@ app.post('/api/subscribe', (req, res) => {
     res.json({ success: true, subs: db.subscriptions[userId] });
 });
 
+// 7. Смена аватарки
 app.post('/api/avatar', upload.single('avatarFile'), (req, res) => {
     const { userId } = req.body;
     const user = db.users.find(u => u.id === userId);
@@ -152,6 +136,7 @@ app.post('/api/avatar', upload.single('avatarFile'), (req, res) => {
     res.json({ success: true, user });
 });
 
+// 8. Удаление аккаунта
 app.delete('/api/user/:id', (req, res) => {
     const userId = req.params.id;
     db.users = db.users.filter(u => u.id !== userId);
