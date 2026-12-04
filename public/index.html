@@ -3,26 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <title>ВидеоЛента</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; color: #222; }
+        .hidden { display: none !important; }
+        .screen { display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; gap: 15px; width: 330px; text-align: center; }
+        .subtitle { color: #666; font-size: 14px; margin: -5px 0 5px; }
+        input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+        .code-boxes { display: flex; justify-content: center; gap: 10px; }
+        .code-input { width: 45px; height: 50px; text-align: center; font-size: 24px; font-weight: bold; border: 2px solid #333; }
+        .error { color: #e60000; font-size: 14px; margin: 0; font-weight: bold; }
+        button, label { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .btn-black { background: #000000; color: #ffffff; }
+        .btn-gray { background: #888888; color: #ffffff; }
+        .btn-red { background: #e60000; color: #ffffff; }
+        .btn-green { background: #00b33c; color: #ffffff; }
+        .active-reaction { background: #222; color: #fff; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .logo { margin: 0; font-size: 24px; cursor: pointer; color: #e60000; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; padding: 20px 30px; }
+        .video-card { background: white; border-radius: 8px; overflow: hidden; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .video-card video { width: 100%; height: 150px; object-fit: cover; background: black; }
+        .video-info { padding: 10px; display: flex; align-items: center; gap: 10px; }
+        .avatar-small { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 1px solid #ddd; }
+        .avatar-large { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 2px solid #ddd; }
+        #watch-view, #channel-view { max-width: 900px; margin: 20px auto; padding: 20px; background: white; border-radius: 12px; }
+        #player { margin-top: 15px; border-radius: 8px; background: black; max-height: 500px; }
+        .video-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; flex-wrap: wrap; gap: 10px; }
+        .author-info { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        .channel-header { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 30px; }
+        .owner-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 100; }
+        .modal-btns { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
+    </style>
 </head>
 <body>
 
-    <!-- ЭКРАН 1: ВВОД ИМЕНИ И ПОЧТЫ -->
     <div id="auth-screen" class="screen">
         <div class="card">
             <h2>ВидеоЛента</h2>
             <p class="subtitle">Напишите своё имя и почту для входа</p>
             <input type="text" id="reg-name" placeholder="Напишите своё имя">
             <input type="email" id="reg-email" placeholder="Напишите свою почту">
-            <button onclick="sendCode()" class="btn-black">Далее</button>
+            <button type="button" onclick="sendCode()" class="btn-black">Далее</button>
         </div>
     </div>
 
-    <!-- ЭКРАН 2: 4 КВАДРАТИКА ДЛЯ КОДА -->
     <div id="code-screen" class="screen hidden">
         <div class="card">
             <h2>Проверка почты</h2>
-            <p class="subtitle">Мы отправили 4-значный код на вашу почту</p>
+            <p class="subtitle">Введите 4-значный код</p>
             <div class="code-boxes">
                 <input type="text" maxlength="1" class="code-input">
                 <input type="text" maxlength="1" class="code-input">
@@ -30,26 +61,23 @@
                 <input type="text" maxlength="1" class="code-input">
             </div>
             <p id="code-error" class="error"></p>
-            <button onclick="verifyCode()" class="btn-black">Войти в ВидеоЛенту</button>
+            <button type="button" onclick="verifyCode()" class="btn-black">Войти в ВидеоЛенту</button>
         </div>
     </div>
 
-    <!-- ЭКРАН 3: ГЛАВНЫЙ САЙТ -->
     <div id="main-screen" class="hidden">
         <header>
             <h1 onclick="showHome()" class="logo">▶ ВидеоЛента</h1>
             <div class="header-right">
-                <button onclick="openUploadModal()" class="btn-black">Загрузить видео</button>
-                <img id="my-header-avatar" onclick="openChannel(currentUser.id)" class="avatar-small" title="Мой профиль" src="">
+                <button type="button" onclick="openUploadModal()" class="btn-black">Загрузить видео</button>
+                <img id="my-header-avatar" onclick="openChannel(currentUser.id)" class="avatar-small" src="">
             </div>
         </header>
 
-        <!-- Лента видео -->
         <main id="video-feed" class="grid"></main>
 
-        <!-- Просмотр одного видео -->
         <div id="watch-view" class="hidden">
-            <button onclick="showHome()" class="btn-gray">← Назад в ВидеоЛенту</button>
+            <button type="button" onclick="showHome()" class="btn-gray">← Назад в ВидеоЛенту</button>
             <video id="player" controls width="100%"></video>
             <h2 id="watch-title"></h2>
             <div class="video-controls">
@@ -57,17 +85,16 @@
                     <img id="watch-author-avatar" class="avatar-small" src="">
                     <span id="watch-author-name"></span>
                 </div>
-                <button id="sub-btn" onclick="handleSubscribeClick()" class="btn-gray">Подписаться</button>
+                <button type="button" id="sub-btn" onclick="handleSubscribeClick()" class="btn-gray">Подписаться</button>
                 <div class="reactions">
-                    <button id="like-btn" onclick="react('like')">👍 <span id="like-count">0</span></button>
-                    <button id="dislike-btn" onclick="react('dislike')">👎 <span id="dislike-count">0</span></button>
+                    <button type="button" id="like-btn" onclick="react('like')">👍 <span id="like-count">0</span></button>
+                    <button type="button" id="dislike-btn" onclick="react('dislike')">👎 <span id="dislike-count">0</span></button>
                 </div>
             </div>
         </div>
 
-        <!-- Страница канала / Настройки -->
         <div id="channel-view" class="hidden">
-            <button onclick="showHome()" class="btn-gray">← На главную</button>
+            <button type="button" onclick="showHome()" class="btn-gray">← На главную</button>
             <div class="channel-header">
                 <img id="channel-avatar" class="avatar-large" src="">
                 <h2 id="channel-name"></h2>
@@ -76,7 +103,7 @@
                         Поставить иконку
                         <input type="file" accept="image/*" hidden onchange="uploadAvatar(this)">
                     </label>
-                    <button onclick="deleteAccount()" class="btn-red">УДАЛИТЬ АККАУНТ</button>
+                    <button type="button" onclick="deleteAccount()" class="btn-red">УДАЛИТЬ АККАУНТ</button>
                 </div>
             </div>
             <h3>Все видео канала:</h3>
@@ -84,28 +111,268 @@
         </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: ЗАГРУЗКА ВИДЕО -->
     <div id="upload-modal" class="modal hidden">
         <div class="card">
             <h3>Загрузить видео</h3>
             <input type="text" id="video-title" placeholder="Название видео">
             <input type="file" id="video-file" accept="video/*">
-            <button onclick="uploadVideo()" class="btn-black">Опубликовать</button>
-            <button onclick="closeUploadModal()" class="btn-gray">Отмена</button>
+            <button type="button" onclick="uploadVideo()" class="btn-black">Опубликовать</button>
+            <button type="button" onclick="closeUploadModal()" class="btn-gray">Отмена</button>
         </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ ОТПИСКИ -->
     <div id="unsub-modal" class="modal hidden">
         <div class="card">
             <p id="unsub-text" style="font-weight:bold; font-size:16px;"></p>
             <div class="modal-btns">
-                <button onclick="confirmUnsubscribe()" class="btn-red">Да</button>
-                <button onclick="closeUnsubModal()" class="btn-green">Нет</button>
+                <button type="button" onclick="confirmUnsubscribe()" class="btn-red">Да</button>
+                <button type="button" onclick="closeUnsubModal()" class="btn-green">Нет</button>
             </div>
         </div>
     </div>
 
-    <script src="script.js"></script>
-</body>
-</html>
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem('videolenta_user')) || null;
+        let allData = { videos: [], users: [], subscriptions: {} };
+        let currentVideoId = null;
+        let currentVideoAuthorId = null;
+
+        const inputs = document.querySelectorAll('.code-input');
+        inputs.forEach((input, idx) => {
+            input.addEventListener('input', () => {
+                if (input.value && idx < 3) inputs[idx + 1].focus();
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && idx > 0) inputs[idx - 1].focus();
+            });
+        });
+
+        window.onload = async () => {
+            if (currentUser) {
+                try {
+                    await loadData();
+                    const exists = allData.users.find(u => u.id === currentUser.id);
+                    if (exists) {
+                        currentUser = exists;
+                        enterSite();
+                    } else {
+                        localStorage.removeItem('videolenta_user');
+                        currentUser = null;
+                    }
+                } catch (e) {}
+            }
+        };
+
+        async function sendCode() {
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            if (!name || !email) return alert('Напишите имя и почту!');
+
+            try {
+                const res = await fetch('/api/send-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Ваш код подтверждения: ' + data.code);
+                    document.getElementById('auth-screen').classList.add('hidden');
+                    document.getElementById('code-screen').classList.remove('hidden');
+                    inputs[0].focus();
+                } else {
+alert('Ошибка сервера при отправке кода');
+}
+} catch (err) {
+alert('Сервер спит! Зайдите на Back4app и нажмите "Разверните последний коммит".');
+}
+}
+async function verifyCode() {
+const name = document.getElementById('reg-name').value.trim();
+const email = document.getElementById('reg-email').value.trim();
+const code = Array.from(inputs).map(i => i.value).join('');
+const res = await fetch('/api/verify-code', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ name, email, code })
+});
+const data = await res.json();
+if (data.success) {
+currentUser = data.user;
+localStorage.setItem('videolenta_user', JSON.stringify(currentUser));
+enterSite();
+} else {
+document.getElementById('code-error').innerText = 'Неверный 4-значный код!';
+}
+}
+async function enterSite() {
+document.getElementById('auth-screen').classList.add('hidden');
+document.getElementById('code-screen').classList.add('hidden');
+document.getElementById('main-screen').classList.remove('hidden');
+document.getElementById('my-header-avatar').src = currentUser.avatar;
+await loadData();
+showHome();
+}
+async function loadData() {
+const res = await fetch('/api/data');
+allData = await res.json();
+}
+function showHome() {
+document.getElementById('watch-view').classList.add('hidden');
+document.getElementById('channel-view').classList.add('hidden');
+document.getElementById('video-feed').classList.remove('hidden');
+document.getElementById('player').pause();
+const feed = document.getElementById('video-feed');
+feed.innerHTML = '';
+if (allData.videos.length === 0) {
+feed.innerHTML = 'В ВидеоЛенте пока нет видео. Нажмите «Загрузить видео» сверху справа!';
+return;
+}
+allData.videos.forEach(video => {
+const author = allData.users.find(u => u.id === video.authorId) || { name: 'Автор', avatar: '' };
+const card = document.createElement('div');
+card.className = 'video-card';
+card.innerHTML = `
+${video.title}
+
+${author.name}
+
+
+`;
+feed.appendChild(card);
+});
+}
+function openVideo(videoId) {
+currentVideoId = videoId;
+const video = allData.videos.find(v => v.id === videoId);
+const author = allData.users.find(u => u.id === video.authorId);
+currentVideoAuthorId = author.id;
+document.getElementById('video-feed').classList.add('hidden');
+document.getElementById('channel-view').classList.add('hidden');
+document.getElementById('watch-view').classList.remove('hidden');
+document.getElementById('player').src = video.url;
+document.getElementById('watch-title').innerText = video.title;
+document.getElementById('watch-author-avatar').src = author.avatar;
+document.getElementById('watch-author-name').innerText = author.name;
+updateVideoUI(video);
+}
+function updateVideoUI(video) {
+document.getElementById('like-count').innerText = video.likes.length;
+document.getElementById('dislike-count').innerText = video.dislikes.length;
+document.getElementById('like-btn').className = video.likes.includes(currentUser.id) ? 'active-reaction' : '';
+document.getElementById('dislike-btn').className = video.dislikes.includes(currentUser.id) ? 'active-reaction' : '';
+const mySubs = allData.subscriptions[currentUser.id] || [];
+const subBtn = document.getElementById('sub-btn');
+if (mySubs.includes(currentVideoAuthorId)) {
+subBtn.className = 'btn-red';
+subBtn.innerText = 'Вы подписаны';
+} else {
+subBtn.className = 'btn-gray';
+subBtn.innerText = 'Подписаться';
+}
+}
+async function react(type) {
+const res = await fetch('/api/react', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ videoId: currentVideoId, userId: currentUser.id, type })
+});
+const data = await res.json();
+await loadData();
+updateVideoUI(data.video);
+}
+function handleSubscribeClick() {
+const mySubs = allData.subscriptions[currentUser.id] || [];
+if (mySubs.includes(currentVideoAuthorId)) {
+const author = allData.users.find(u => u.id === currentVideoAuthorId);
+document.getElementById('unsub-text').innerText = Вы реально хотите отписаться от ${author.name}?;
+document.getElementById('unsub-modal').classList.remove('hidden');
+} else {
+toggleSubscribe();
+}
+}
+async function confirmUnsubscribe() {
+closeUnsubModal();
+await toggleSubscribe();
+}
+function closeUnsubModal() {
+document.getElementById('unsub-modal').classList.add('hidden');
+}
+async function toggleSubscribe() {
+await fetch('/api/subscribe', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ userId: currentUser.id, channelId: currentVideoAuthorId })
+});
+await loadData();
+const video = allData.videos.find(v => v.id === currentVideoId);
+updateVideoUI(video);
+}
+function openChannel(channelId) {
+document.getElementById('video-feed').classList.add('hidden');
+document.getElementById('watch-view').classList.add('hidden');
+document.getElementById('channel-view').classList.remove('hidden');
+document.getElementById('player').pause();
+const author = allData.users.find(u => u.id === channelId);
+document.getElementById('channel-avatar').src = author.avatar;
+document.getElementById('channel-name').innerText = author.name;
+if (channelId === currentUser.id) {
+document.getElementById('owner-settings').classList.remove('hidden');
+} else {
+document.getElementById('owner-settings').classList.add('hidden');
+}
+const list = document.getElementById('channel-videos');
+list.innerHTML = '';
+const userVideos = allData.videos.filter(v => v.authorId === channelId);
+if (userVideos.length === 0) {
+list.innerHTML = 'На этом канале пока нет видео.';
+return;
+}
+userVideos.forEach(video => {
+const card = document.createElement('div');
+card.className = 'video-card';
+card.innerHTML = `
+${video.title}
+`;
+list.appendChild(card);
+});
+}
+function openUploadModal() { document.getElementById('upload-modal').classList.remove('hidden'); }
+function closeUploadModal() { document.getElementById('upload-modal').classList.add('hidden'); }
+async function uploadVideo() {
+const title = document.getElementById('video-title').value.trim();
+const file = document.getElementById('video-file').files[0];
+if (!title || !file) return alert('Укажите название и выберите видеофайл!');
+const formData = new FormData();
+formData.append('title', title);
+formData.append('authorId', currentUser.id);
+formData.append('videoFile', file);
+await fetch('/api/upload-video', { method: 'POST', body: formData });
+document.getElementById('video-title').value = '';
+document.getElementById('video-file').value = '';
+closeUploadModal();
+await loadData();
+showHome();
+}
+async function uploadAvatar(input) {
+const file = input.files[0];
+if (!file) return;
+const formData = new FormData();
+formData.append('userId', currentUser.id);
+formData.append('avatarFile', file);
+const res = await fetch('/api/avatar', { method: 'POST', body: formData });
+const data = await res.json();
+currentUser = data.user;
+localStorage.setItem('videolenta_user', JSON.stringify(currentUser));
+document.getElementById('my-header-avatar').src = currentUser.avatar;
+await loadData();
+openChannel(currentUser.id);
+}
+async function deleteAccount() {
+if (!confirm('Вы точно хотите удалить свой аккаунт и все видео навсегда?')) return;
+await fetch(/api/user/${currentUser.id}, { method: 'DELETE' });
+localStorage.removeItem('videolenta_user');
+location.reload();
+}
+
+
