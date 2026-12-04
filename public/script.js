@@ -3,7 +3,6 @@ let allData = { videos: [], users: [], subscriptions: {} };
 let currentVideoId = null;
 let currentVideoAuthorId = null;
 
-// Автопереход между 4 квадратиками
 const inputs = document.querySelectorAll('.code-input');
 inputs.forEach((input, idx) => {
     input.addEventListener('input', () => {
@@ -17,7 +16,6 @@ inputs.forEach((input, idx) => {
 window.onload = async () => {
     if (currentUser) {
         await loadData();
-        // Проверяем, не удален ли аккаунт
         const exists = allData.users.find(u => u.id === currentUser.id);
         if (exists) {
             currentUser = exists;
@@ -34,17 +32,21 @@ async function sendCode() {
     const email = document.getElementById('reg-email').value.trim();
     if (!name || !email) return alert('Напишите имя и почту!');
 
-    const res = await fetch('/api/send-code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email })
-    });
-    if (res.ok) {
-        document.getElementById('auth-screen').classList.add('hidden');
-        document.getElementById('code-screen').classList.remove('hidden');
-        inputs[0].focus();
-    } else {
-        alert('Не удалось отправить письмо. Проверьте почту и пароль приложения в server.js');
+    try {
+        const res = await fetch('/api/send-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email })
+        });
+        if (res.ok) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('code-screen').classList.remove('hidden');
+            inputs[0].focus();
+        } else {
+            alert('Сервер не смог отправить письмо! Проверьте почту и пароль приложения в server.js');
+        }
+    } catch (e) {
+        alert('Ошибка соединения с сервером');
     }
 }
 
@@ -266,7 +268,6 @@ async function uploadAvatar(input) {
     await loadData();
     openChannel(currentUser.id);
 }
-
 async function deleteAccount() {
 if (!confirm('Вы точно хотите удалить свой аккаунт и все видео навсегда?')) return;
 await fetch(/api/user/${currentUser.id}, { method: 'DELETE' });
